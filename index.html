@@ -36,69 +36,89 @@
       <button id="tabSport" onclick="setMode('sport')">🏆 Спортивный спуск</button>
     </div>
 
-    <div class="grid" id="calcSection">
-      <div class="full">
-        <label>Тип смазки <span class="tooltip">ⓘ<span class="tooltiptext">Выберите парафин или мазь. От этого зависит коэффициент трения (μ).</span></span></label>
-        <select id="wax"></select>
-      </div>
+    <!-- ОСНОВНОЙ БЛОК КАЛЬКУЛЯТОРА -->
+    <div id="calcSection">
+      
+      <!-- ВЕРХНЯЯ СЕТКА -->
+      <div class="grid">
+        <div class="full">
+          <label>Тип смазки <span class="tooltip">ⓘ<span class="tooltiptext">Выберите парафин или мазь. От этого зависит коэффициент трения (μ).</span></span></label>
+          <select id="wax"></select>
+        </div>
 
-      <div>
-        <label>Температура снега <span class="tooltip">ⓘ<span class="tooltiptext">У разных смазок разный коэффициент трения при тёплом и холодном снеге.</span></span></label>
-        <select id="temp">
-          <option value="warm">Тёплый (0…−5°C)</option>
-          <option value="cold">Холодный (−5…−20°C)</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Масса лыжника (кг) <span class="tooltip">ⓘ<span class="tooltiptext">Влияет на силу трения и силу тяжести.</span></span></label>
-        <input id="mass" type="number" value="75" min="20" max="150">
-      </div>
-
-      <div id="leisureFields" class="full" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
         <div>
-          <label>Тип лыжни</label>
-          <select id="track">
-            <option value="0">Ровная лыжня (0°)</option>
-            <option value="2" selected>Лёгкий спуск (2°)</option>
-            <option value="5">Средний спуск (5°)</option>
-            <option value="10">Крутой спуск (10°)</option>
-            <option value="-3">Подъём (−3°)</option>
-            <option value="-6">Крутой подъём (−6°)</option>
+          <label>Температура снега <span class="tooltip">ⓘ<span class="tooltiptext">У разных смазок разный коэффициент трения при тёплом и холодном снеге.</span></span></label>
+          <select id="temp">
+            <option value="warm">Тёплый (0…−5°C)</option>
+            <option value="cold">Холодный (−5…−20°C)</option>
           </select>
         </div>
+
         <div>
-          <label>Начальная скорость (м/с) <span class="tooltip">ⓘ<span class="tooltiptext">Скорость, с которой лыжник начинает движение (не менее 1 м/с).</span></span></label>
-          <input id="speed" type="number" value="4" step="0.5" min="1" max="15" required>
-        </div>
-        <div>
-          <label>Время наблюдения (сек)</label>
-          <input id="timeObs" type="number" value="10" min="1" max="60">
+          <label>Масса лыжника (кг) <span class="tooltip">ⓘ<span class="tooltiptext">Влияет на силу трения и силу тяжести. От 1 до 150 кг.</span></span></label>
+          <input id="mass" type="number" value="75" min="1" max="150" oninput="if(this.value > 150) this.value = 150; if(this.value < 1) this.value = 1;">
         </div>
       </div>
 
-      <div id="sportFields" class="full hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-        <div class="full">
+      <!-- ПРОГУЛОЧНЫЙ РЕЖИМ -->
+      <div id="leisureFields" class="full" style="margin-top:16px;">
+        <div class="form-row">
+          <div class="flex-1">
+            <label>Тип лыжни</label>
+            <select id="track">
+              <option value="0">Ровная лыжня (0°)</option>
+              <option value="2" selected>Лёгкий спуск (2°)</option>
+              <option value="5">Средний спуск (5°)</option>
+              <option value="10">Крутой спуск (10°)</option>
+              <option value="-3">Подъём (−3°)</option>
+              <option value="-6">Крутой подъём (−6°)</option>
+            </select>
+          </div>
+          <div class="flex-1">
+            <label>Начальная скорость (м/с) <span class="tooltip">ⓘ<span class="tooltiptext">Скорость, с которой лыжник начинает движение (не менее 1 м/с).</span></span></label>
+            <input id="speed" type="number" value="4" step="0.5" min="1" max="15">
+          </div>
+          <div class="flex-1">
+            <label>Время наблюдения (сек)</label>
+            <input id="timeObs" type="number" value="10" min="1" max="60">
+          </div>
+        </div>
+      </div>
+
+      <!-- СПОРТИВНЫЙ РЕЖИМ -->
+      <div id="sportFields" class="full hidden" style="margin-top:16px;">
+        <div style="margin-bottom:16px;">
           <label>Спортивная трасса</label>
           <select id="sportTrack"></select>
         </div>
-        <div>
-          <label>Начальная скорость (м/с) <span class="tooltip">ⓘ<span class="tooltiptext">Скорость лыжника на входе в трассу.(не менее 1 м/с)</span></span></label>
-          <input id="sportSpeed" type="number" value="0" step="0.5" min="1" max="30" required>
+
+        <!-- СКОРОСТЬ И ВРЕМЯ ЖЁСТКО НА ОДНОЙ ЛИНИИ -->
+        <div class="form-row">
+          <div class="flex-1">
+            <label>Начальная скорость (м/с) <span class="tooltip">ⓘ<span class="tooltiptext">Скорость лыжника на входе в трассу (не менее 1 м/с).</span></span></label>
+            <input id="sportSpeed" type="number" value="1" step="0.5" min="1" max="30">
+          </div>
+          <div class="flex-1">
+            <label>Время наблюдения (сек)</label>
+            <input id="sportTimeObs" type="number" value="40" min="1" max="500">
+          </div>
         </div>
-        <div>
-          <label>Время наблюдения (сек)</label>
-          <input id="sportTimeObs" type="number" value="40" min="1" max="500">
+
+        <!-- ПОЛЯ ДЛЯ СВОЕГО ВАРИАНТА -->
+        <div id="customFields" class="hidden" style="margin-top:16px;">
+          <div class="form-row">
+            <div class="flex-1">
+              <label>Угол спуска (°)</label>
+              <input id="customAngle" type="number" value="15" step="0.5" min="1" max="45">
+            </div>
+            <div class="flex-1">
+              <label>Длина трассы (м)</label>
+              <input id="customLength" type="number" value="1000" step="50" min="50" max="5000">
+            </div>
+          </div>
         </div>
-        <div id="customAngleWrap" class="hidden">
-          <label>Угол спуска (°)</label>
-          <input id="customAngle" type="number" value="15" step="0.5" min="1" max="45">
-        </div>
-        <div id="customLengthWrap" class="hidden">
-          <label>Длина трассы (м)</label>
-          <input id="customLength" type="number" value="1000" step="50" min="50" max="5000">
-        </div>
-        <div id="trackInfo" class="track-info"></div>
+
+        <div id="trackInfo" class="track-info" style="margin-top:16px;"></div>
       </div>
     </div>
 
@@ -267,7 +287,7 @@
 
     <!-- FOOTER -->
     <footer class="site-footer">
-      <p>© 2026 SkiWax Arctic · Сделано с 💖 для лыжников</p>
+      <p>© 2026 SkiWaxArctic · Сделано с 💖 для лыжников</p>
       <div class="footer-links">
         <a href="#" onclick="event.preventDefault(); openAbout();">О проекте</a>
       </div>
@@ -292,7 +312,7 @@
         <li>Показывать формулы, по которым идут расчёты.</li>
         <li>Сравнивать спортивные трассы Кубка мира.</li>
       </ul>
-      <p>Проект сделан с любовью к лыжному спорту и физике🤍. Если у вас есть идеи по улучшению — мы всегда рады!</p>
+      <p>Проект сделан с любовью к лыжному спорту и физике💜. Если у вас есть идеи по улучшению — мы всегда рады!</p>
     </div>
   </div>
 
