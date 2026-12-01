@@ -60,14 +60,28 @@ const WAXES = {
   "Без смазки": [0.150, 0.180]
 };
  
+// СПОРТИВНЫЕ ТРАССЫ (без картинок)
 const SPORT_TRACKS = {
-  "Китцбюэль (Streif, Австрия)": { angle: 27, length: 3312, vTop: 23.6, desc: "Самая сложная трасса Кубка мира. Уклон до 85%." },
-  "Венген (Lauberhorn, Швейцария)": { angle: 22, length: 4480, vTop: 22.5, desc: "Самая длинная трасса Кубка мира." },
-  "Бормио (Stelvio, Италия)": { angle: 24, length: 3270, vTop: 22.0, desc: "Классика Кубка мира." },
-  "Сочи (олимпийская, Россия)": { angle: 20, length: 3495, vTop: 21.0, desc: "Олимпийская трасса 2014 года." },
-  "Биатлонный спуск (Кубок IBU)": { angle: 10, length: 1200, vTop: 14.0, desc: "Спуск на биатлонной трассе." },
-  "Лыжероллерная (спуск)": { angle: 8, length: 800, vTop: 11.0, desc: "Тренировочный спуск на лыжероллерах." },
-  "Свой вариант (ручной ввод)": { angle: 15, length: 1000, vTop: null, desc: "Введите угол и длину самостоятельно." }
+  "Китцбюэль (Streif, Австрия)": { 
+    angle: 27, length: 3312, vTop: 23.6, 
+    desc: "Самая сложная трасса Кубка мира. Уклон до 85%." 
+  },
+  "Венген (Lauberhorn, Швейцария)": { 
+    angle: 22, length: 4480, vTop: 22.5, 
+    desc: "Самая длинная трасса Кубка мира." 
+  },
+  "Бормио (Stelvio, Италия)": { 
+    angle: 24, length: 3270, vTop: 22.0, 
+    desc: "Классика Кубка мира." 
+  },
+  "Сочи (олимпийская, Россия)": { 
+    angle: 20, length: 3495, vTop: 21.0, 
+    desc: "Олимпийская трасса 2014 года." 
+  },
+  "Свой вариант (ручной ввод)": { 
+    angle: 15, length: 1000, vTop: null, 
+    desc: "Введите угол и длину самостоятельно." 
+  }
 };
  
 const g = 9.81;
@@ -109,16 +123,18 @@ function updateTrackInfo() {
   const tr = SPORT_TRACKS[name];
   const isCustom = name === "Свой вариант (ручной ввод)";
  
-  document.getElementById('customAngleWrap').classList.toggle('hidden', !isCustom);
-  document.getElementById('customLengthWrap').classList.toggle('hidden', !isCustom);
+  document.getElementById('customFields').classList.toggle('hidden', !isCustom);
  
   const infoEl = document.getElementById('trackInfo');
   if (!isCustom && tr) {
+    // Выводим только текст без картинок
     infoEl.innerHTML = `
-      <b>📌 ${name}</b><br>
-      Средний уклон: <b>${tr.angle}°</b> · Длина: <b>${tr.length} м</b>
-      ${tr.vTop ? `· Скорость топ-спортсменов: <b>${tr.vTop} м/с (${(tr.vTop*3.6).toFixed(0)} км/ч)</b>` : ''}
-      <br><small>${tr.desc}</small>
+      <div class="track-text">
+        <b>📌 ${name}</b><br>
+        Средний уклон: <b>${tr.angle}°</b> · Длина: <b>${tr.length} м</b>
+        ${tr.vTop ? `· Скорость топ-спортсменов: <b>${tr.vTop} м/с (${(tr.vTop*3.6).toFixed(0)} км/ч)</b>` : ''}
+        <br><small>${tr.desc}</small>
+      </div>
     `;
   } else {
     infoEl.innerHTML = `⚙️ Ручной режим — задайте угол и длину трассы.`;
@@ -201,7 +217,13 @@ let lastData = null;
 function calc() {
   const wax = waxSel.value;
   const temp = document.getElementById('temp').value;
-  const m = +document.getElementById('mass').value;
+  
+  // Жесткая проверка массы
+  let m = +document.getElementById('mass').value;
+  if (!m || m <= 0 || m > 150) {
+    m = 75;
+    document.getElementById('mass').value = 75;
+  }
   const mu = WAXES[wax][temp === 'warm' ? 0 : 1];
  
   let angle, v0, tObs, trackLength = null, trackName = null, vTopRef = null;
@@ -317,7 +339,6 @@ function calc() {
  
   saveSettings();
   
-  // Сбрасываем устаревший результат калькулятора парафина (смазка могла измениться)
   updateWaxCalc();
   
   animateChart(800, drawChartsFrame);
@@ -1046,7 +1067,9 @@ function toggleTheme() {
     if (s.track) document.getElementById('track').value = s.track;
     if (s.speed) document.getElementById('speed').value = s.speed;
     if (s.timeObs) document.getElementById('timeObs').value = s.timeObs;
-    if (s.sportTrack) document.getElementById('sportTrack').value = s.sportTrack;
+    if (s.sportTrack && SPORT_TRACKS[s.sportTrack]) {
+      document.getElementById('sportTrack').value = s.sportTrack;
+    }
     if (s.sportSpeed) document.getElementById('sportSpeed').value = s.sportSpeed;
     if (s.sportTimeObs && document.getElementById('sportTimeObs')) {
       document.getElementById('sportTimeObs').value = s.sportTimeObs;
@@ -1103,8 +1126,6 @@ document.addEventListener('keydown', (e) => {
 });
  
 // ===== КАЛЬКУЛЯТОР ПАРАФИНА =====
-// Сбрасывает (скрывает) результат при изменении полей или смазки,
-// чтобы пользователь заново нажал кнопку «Рассчитать парафин».
 function updateWaxCalc() {
   const resultEl = document.getElementById('waxCalcResult');
   if (resultEl) {
@@ -1113,7 +1134,6 @@ function updateWaxCalc() {
   }
 }
  
-// Основная функция расчёта (вызывается только по кнопке)
 function calcWax() {
   doWaxCalc(true);
 }
@@ -1123,37 +1143,31 @@ function doWaxCalc(saveToStorage) {
   const intensity = document.getElementById('waxIntensity').value;
   const resultEl = document.getElementById('waxCalcResult');
   
-  // Получаем выбранную смазку
   const currentWax = document.getElementById('wax').value;
   const currentTemp = document.getElementById('temp').value;
   const tempText = currentTemp === 'warm' ? 'тёплый снег' : 'холодный снег';
  
-  // Валидация длины
   if (!lengthCm || lengthCm < 100 || lengthCm > 220) {
     resultEl.innerHTML = `<h4>⚠️ Некорректная длина лыж</h4><p>Пожалуйста, введите длину от 100 до 220 см.</p>`;
     resultEl.classList.add('show');
     return;
   }
  
-  // Площадь лыж
   const width = lengthCm < 150 ? 3.8 : 4.8;
   const areaCm2 = lengthCm * width;
  
-  // Базовый расход (г/см²) в зависимости от типа смазки
-  let baseGramsPerCm2 = 0.004; // стоковое значение
+  let baseGramsPerCm2 = 0.004; 
  
-  // Корректировка в зависимости от смазки
   if (currentWax.includes("Фтор")) {
-    baseGramsPerCm2 = 0.002; // Топовые фтор-парафины более концентрированные
+    baseGramsPerCm2 = 0.002; 
   } else if (currentWax.includes("Клистер") || currentWax.includes("Без смазки")) {
-    baseGramsPerCm2 = 0.006; // Мази и обычный парафин требуют больше
+    baseGramsPerCm2 = 0.006; 
   } else if (currentWax.includes("воск")) {
-    baseGramsPerCm2 = 0.003; // Натуральный воск — экономный
+    baseGramsPerCm2 = 0.003; 
   }
  
   let gramsPerLayer = areaCm2 * baseGramsPerCm2;
   
-  // Коэффициенты по интенсивности
   let layers = 1;
   let extraPowder = 0;
   let intensityLabel = '';
@@ -1174,7 +1188,6 @@ function doWaxCalc(saveToStorage) {
   const totalGrams = baseGrams + extraPowder;
   const roundedGrams = Math.round(totalGrams * 2) / 2;
  
-  // Вывод
   resultEl.innerHTML = `
     <h4>🕯️ Рекомендуемый расход парафина</h4>
     <div class="wax-grams">${roundedGrams} г</div>
@@ -1234,4 +1247,3 @@ document.getElementById('temp').addEventListener('change', updateWaxCalc);
 // ===== СТАРТ =====
 updateTrackInfo();
 calc();
-// Результат парафина показывается только после нажатия кнопки «Рассчитать парафин»
