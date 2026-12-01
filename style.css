@@ -140,7 +140,18 @@ h2.section {
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .full { grid-column: 1 / -1; }
-.inner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ЖЁСТКОЕ ВЫРАВНИВАНИЕ В СТРОКУ */
+.form-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  align-items: flex-end; /* Выравнивание по нижнему краю (по полям ввода) */
+}
+.flex-1 {
+  flex: 1;
+  min-width: 0; /* Чтобы поля не вылезали за границы */
+}
 
 label {
   display: block;
@@ -164,12 +175,16 @@ select, input {
   color: var(--text);
   font-family: inherit;
   font-weight: 500;
+}
+
+select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230ea5e9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 14px;
 }
+
 select:hover, input:hover { border-color: var(--ice-4); }
 select:focus, input:focus {
   border-color: var(--ice-6);
@@ -310,14 +325,27 @@ body.dark-theme .badge.sport { background: rgba(245, 158, 11, 0.25); color: #fcd
   border-left: 4px solid #f59e0b;
   padding: 14px 18px;
   border-radius: 12px;
-  margin-top: 8px;
   font-size: 14px;
   color: #78350f;
-  grid-column: 1 / -1;
+  display: flex;
+  gap: 16px;
+  align-items: center;
 }
+
+.track-text {
+  flex: 1;
+}
+
 .track-info b { color: #b45309; }
 
 body.dark-theme .track-info { background: rgba(245, 158, 11, 0.1); color: #fcd34d; }
+
+@media (max-width: 500px) {
+  .track-info {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 
 .chart-wrap {
   background: rgba(255, 255, 255, 0.7);
@@ -433,8 +461,6 @@ canvas.fade-in { animation: fadeInChart 0.8s ease forwards; }
 .formulas-body h4 { color: var(--ice-deep); margin: 22px 0 10px; font-size: 15px; font-weight: 700; }
 
 .nav-bar {
-  position: sticky;
-  top: 16px;
   z-index: 10;
   display: flex;
   justify-content: space-between;
@@ -485,7 +511,7 @@ body.dark-theme .theme-toggle { background: rgba(255, 255, 255, 0.1); color: #fb
 body.dark-theme .theme-toggle:hover { background: rgba(255, 255, 255, 0.2); }
 
 html { scroll-behavior: smooth; }
-#calcSection, #animSection, #chartsSection, #formulasSection, #waxCalcSection { scroll-margin-top: 80px; }
+#calcSection, #animSection, #chartsSection, #formulasSection, #waxCalcSection { scroll-margin-top: 20px; }
 
 .tooltip {
   position: relative;
@@ -696,11 +722,11 @@ body.dark-theme .wax-calc-result .wax-grams { color: #34d399; }
   .container { padding: 24px 18px; margin: 15px; border-radius: 18px; }
   h1 { font-size: 24px; }
   .grid { grid-template-columns: 1fr; }
-  .inner-grid { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; } /* На телефонах ставим друг под другом */
   .anim-stats { margin-left: 0; width: 100%; justify-content: space-between; gap: 8px; font-size: 12px; }
   .anim-stats span b { font-size: 14px; }
   .mode-tabs button { font-size: 12px; padding: 10px 6px; min-width: 100%; }
-  .nav-bar { top: 8px; padding: 6px 12px; gap: 4px; }
+  .nav-bar { padding: 6px 12px; gap: 4px; }
   .nav-bar a { font-size: 11px; padding: 6px 10px; }
   .wax-calc-grid { grid-template-columns: 1fr; }
   .scroll-top-btn { width: 44px; height: 44px; bottom: 16px; right: 16px; font-size: 18px; }
